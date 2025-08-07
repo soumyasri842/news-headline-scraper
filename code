@@ -1,0 +1,30 @@
+import requests
+from bs4 import BeautifulSoup
+
+# Step 1: Fetch the HTML from a news website
+URL = "https://www.bbc.com/news"  # You can change this to any valid news website
+response = requests.get(URL)
+
+# Check if the request was successful
+if response.status_code == 200:
+    html_content = response.text
+
+    # Step 2: Parse the HTML using BeautifulSoup
+    soup = BeautifulSoup(html_content, 'html.parser')
+
+    # Extract headlines from <h2> and <title> tags
+    h2_headlines = [h2.get_text(strip=True) for h2 in soup.find_all('h2')]
+    title_tags = [title.get_text(strip=True) for title in soup.find_all('title')]
+
+    # Combine all headlines and remove duplicates
+    all_headlines = list(set(h2_headlines + title_tags))
+
+    # Step 3: Save to a text file
+    with open('headlines.txt', 'w', encoding='utf-8') as file:
+        for headline in all_headlines:
+            file.write(headline + '\n')
+
+    print(" Headlines successfully saved to 'headlines.txt'")
+
+else:
+    print(f" Failed to retrieve the webpage. Status code: {response.status_code}")
